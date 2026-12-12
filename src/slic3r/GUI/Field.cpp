@@ -64,6 +64,7 @@
 #include <wx/tglbtn.h>
 #include <wx/spinctrl.h>
 #include <wx/panel.h>
+#include <wx/window.h>
 #include <wx/stattext.h>
 #include <wx/tooltip.h>
 #include <wx/notebook.h>
@@ -2872,6 +2873,10 @@ bool PointCtrl::value_was_changed(wxTextCtrl* win)
 
 void PointCtrl::propagate_input_value(wxTextCtrl* win)
 {
+    // Dialog is closing, don't validate the value being cancelled.
+    if (wxWindow* tlw = wxGetTopLevelParent(win); tlw && !tlw->IsShown())
+        return;
+
     if (win->GetValue().empty())
         on_kill_focus();
 	else if (value_was_changed(win))
